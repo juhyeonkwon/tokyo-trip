@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="도쿄 여행">
+<meta name="theme-color" content="#d7262e">
+<title>도쿄 4박5일 루트 지도</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{--red:#d7262e;--ink:#1b1b1d;--mute:#6d6a64;--line:#e4e0d8;--bg:#fbfaf7}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:15px/1.5 "IBM Plex Sans KR",system-ui,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column}
+header{background:var(--red);color:#fff;padding:12px 16px}
+header h1{font:400 28px/1.1 "Do Hyeon",sans-serif;margin:0}
+header p{margin:2px 0 0;font-size:13px;opacity:.9}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line)}
+.tabs button{flex:none;font:inherit;min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:#fff;cursor:pointer}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
+#map{height:100%;min-height:420px}
+aside{overflow-y:auto;border-left:1px solid var(--line);background:#fff;padding:14px 16px}
+aside h2{font:400 26px/1.1 "Do Hyeon",sans-serif;margin:0 0 4px}
+aside .sub{color:var(--mute);margin:0 0 10px;font-size:14px}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:30px 48px minmax(0,1fr);gap:8px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+li:hover{background:#faf7f0}
+.n{width:26px;height:26px;border-radius:50%;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600}
+.n.x{background:none!important;border:2px dashed var(--mute);color:var(--mute)}
+.t{font-weight:600;font-variant-numeric:tabular-nums}
+li b{display:block}li span.d{color:var(--mute);font-size:14px}
+.food{margin-top:14px;padding:14px 16px;border-radius:14px;border:1px solid var(--line,#ddd)}.food h3{margin:0 0 6px;font-size:18px}.fm{padding:8px 0;border-top:1px solid var(--line,#e4e0d8)}.fm:first-of-type{border-top:0}.fo{opacity:.65;font-size:13px}.food ul{margin:4px 0 0;padding-left:18px}.gl{color:inherit;text-decoration:underline;text-decoration-color:rgba(0,0,0,.25)}.rbtn{display:inline-block;margin:6px 6px 4px 0;padding:8px 12px;border-radius:999px;background:#d7262e;color:#fff;text-decoration:none;font-size:14px}.food li{display:list-item;border:0;padding:2px 0;font-size:14px;grid-template-columns:none;cursor:default}
+.alt{margin-top:12px;padding:10px 12px;border:1px dashed var(--red);border-radius:12px;font-size:14px}
+.alt b{color:var(--red)}
+.pin{width:28px;height:28px;border-radius:50%;color:#fff;font:600 13px/24px "IBM Plex Sans KR",sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+@media(max-width:800px){.main{grid-template-columns:minmax(0,1fr);grid-template-rows:55vh auto}aside{border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header><h1>도쿄 4박5일 루트</h1><p>12/22(화) ~ 12/26(토) · 숙소 우에노 · </p></header>
+<nav class="tabs" id="tabs"></nav>
+<div class="main"><div id="map"></div><aside id="side"></aside></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const C={22:'#d7262e',23:'#e0007a',24:'#1f6fd1',25:'#0a8f6a',26:'#a86b00'};
+const W=['화','수','목','금','토'];
+const F={"22": [["점심", "규카츠 모토무라 우에노점", [["모토무라 우에노노모리 사쿠라테라스점", "같은 체인, 공원 입구 쪽. 줄 길면 여기 · 11~22시", 35.7121, 139.7746, "ChIJYx3aUGiPGGAR8JJKDGqnbKY"], ["톤카츠 야마베", "동네 돈카츠 · 11~15시, 17~21시", 35.7087, 139.7738, "ChIJ82LowZ-OGGARKB9j4mPBZ3Q"], ["타이메이켄 우에노", "JR 우에노역 안 오므라이스 · 10~22시", 35.7143, 139.7772, "ChIJr5bUGpyOGGARRvRtNUk3Ju4"]]], ["저녁", "하드록카페 우에노", [["쿠라우조", "스테이크·함박 · 11시~새벽 4시", 35.7088, 139.7747, "ChIJ6dUEYj-PGGARE_oifjfmhtg"], ["쿠로후네테이", "노포 양식(하야시라이스·오므라이스) · 17~21:45", 35.71, 139.7732, "ChIJeRg0L56OGGARje4XjxmdLO4"], ["타이메이켄 우에노", "역 안이라 피곤한 날 빨리", 35.7143, 139.7772, "ChIJr5bUGpyOGGARRvRtNUk3Ju4"]]]], "23": [["점심", "AFURI 하라주쿠", [["함바그 YOSHI 하라주쿠", "함박스테이크 · 11:30~20시", 35.6662, 139.7045, "ChIJG_6LZgONGGARR30ctiMQlqE"], ["yellow 오모테산도", "양식 카페 · 11~22시", 35.6628, 139.7109, "ChIJKwkIkvaLGGARhKP6eGbNfo8"], ["5W-Tokyo 1962", "와규 버거·스테이크 · 10~23시", 35.6703, 139.7058, "ChIJXbmU8UGNGGARXX5B4fnBvZg"]]], ["디저트", "스트로베리 초코 / 아니베르세르 카페", [["스트로베리 페티시", "딸기 설탕 꼬치, 다케시타 거리에 2곳", 35.6707, 139.7057, "ChIJ3Q7wwteNGGAR_Bk1fRmuN6w"]]], ["저녁", "야마모토 함바그 / 히키니쿠노 토리코", [["TAMAGO-KEN 시부야", "계란 요리 양식 · 11~22시", 35.6608, 139.6986, "ChIJ6xJFsLCNGGARW_6y2qlTr0o"], ["와규 스테이크 & 함박 시부야", "11~23시", 35.6601, 139.6975, "ChIJ2UZfJYiNGGARkbhIu8V3iRc"], ["히키니쿠토 코메", "수요일 정기휴무라 이날은 X"]]]], "24": [["아침", "07:40 버스 전, 도쿄역", [["혼노리야", "주먹밥 6시 오픈. 마루노우치 쪽이라 정류장까지 10분 여유. 주현은 해산물 아닌 속으로", 35.6809, 139.7675, "ChIJtxODuv6LGGARAaoJK9AUhWA"], ["5 Crossties Coffee", "7시 오픈 카페, 빵+커피", 35.6818, 139.7668, "ChIJ6QPHefmLGGARw6xF7LuKUJM"], ["역 안 편의점", "제일 편함, 버스에서 먹기"]]], ["점심", "KAKASHIYA (호토)", [["T&T Fujiyama", "원래 후보, 역 근처"], ["호토 후도 가와구치코역점", "역 바로 앞 · 11~19시", 35.4989, 138.7687, "ChIJD9e0oIJgGWARjCiXDS-GJmA"], ["코사쿠", "자리 많음 · 11~19:30", 35.4957, 138.7569, "ChIJF8U5CNVfGWARbWh06O9NtOU"], ["공통", "주문할 때 きのこ抜きで"]]], ["저녁", "교코도리 크리스마스 휘테", [["marunouchi HOUSE", "신마루빌딩 7층, 식당 여러 개 · 23시까지", 35.6826, 139.7644, "ChIJIWa8SviLGGARNqkBaYgHEkk"], ["RIGOLETTO", "이탈리안 · 자정까지", 35.6825, 139.7645, "ChIJN4zgs_mLGGARlJ439UQwPyI"], ["사라베스 도쿄", "팬케이크·에그 브런치 메뉴 · 22시까지", 35.6823, 139.7697, "ChIJ__8_JPyLGGARRUU4s5BrEWU"]]]], "25": [["점심", "네즈 카마치쿠 (우동)", [["네즈노야", "일본식 비건 정식, 해산물·내장 걱정 X · 금 11:30~15시", 35.7175, 139.7652, "ChIJxUAqfi6MGGAR0S2gJX3GawQ"], ["이치란테이", "네즈 신사 근처 일본 식당 · 금 8~14:30", 35.7206, 139.7627, "ChIJwW3rVMmNGGAR7Wd2_fVqwME"]]], ["디저트", "아마네사료", [["와구리야", "밤 몽블랑, 줄 길 때 많음", 35.7276, 139.7652, "ChIJ656Nd9GNGGARrQhM1-fLwVs"], ["하나주 카페", "프렌치토스트 · 금 10~16:30", 35.7236, 139.7701, "ChIJ21TyLcmNGGAR0PvMqpxvCJQ"], ["야나카나 말차 스탠드", "야나카 긴자 입구, 말차·크레이프", 35.7277, 139.7651, "ChIJiz-2vEGNGGARkKKkmMD4G60"]]], ["신주쿠 카페", "딸기 케이크", [["타카노 프루츠 팔러", "12월 딸기 파르페", 35.6919, 139.7019, "ChIJPwGlGtqMGGARS67p3v_g9XQ"], ["HARBS 루미네 에스트", "큰 케이크, 줄 길고 1인 1음료", 35.6913, 139.7011, "ChIJ13PJM1CNGGAR0s9NCyVpyHE"], ["리츄엘 카페 루미네", "딸기 프레지에", 35.6892, 139.6993, "ChIJNQZAB1GNGGARq-kYTNORfEw"], ["쇼트케이크 컴퍼니", "24·25일 15시 오픈, 가부키초", 35.6942, 139.7023, "ChIJo_slt1yNGGARHRR4xWXYgEw"]]], ["저녁", "GYOPAO ", [["부타구미 식당 롯폰기힐스", "돈카츠 · 17:30~22시, 케야키자카 옆", 35.6614, 139.7294, "ChIJQT2bC3eLGGARHkYNeoHxwL0"], ["이마카츠 롯폰기", "돈카츠 · 18~22시", 35.6645, 139.7316, "ChIJb2dpcXiLGGARm_I0-dnFSsA"]]]], "26": [["점심", "미도리에 (쿠라마에)", [["아사게 카페 리버사이드", "스미다강 옆 · 11~23시", 35.7053, 139.7946, "ChIJHfpFh7aPGGAR3xtdQv2U8YE"], ["Nui.", "게스트하우스 카페, 8시부터 브런치", 35.7039, 139.7934, "ChIJyeC60reOGGARGrTQJaZRnvo"]]], ["카페", "En", [["아토미요소와카", "화과자 카페 · 토 9:30~16:30", 35.7038, 139.7884, "ChIJiSq1gaOPGGARYmgcbVlsDgg"]]]]};
+const D={
+22:{h:'12/22 (화) 도착 · 우에노에서 쉬엄쉬엄',s:'09:20 김해 출발 → 11시 반쯤 나리타 → 스카이라이너로 우에노. 첫날이라 무리 안 하는 날',st:[
+['13:45','게이세이 우에노역 도착','스카이라이너. 호텔까지 걸어서 6분',35.7114,139.7736],
+['14:15','규카츠 모토무라 우에노점','22시까지 쉬는 시간 없이 영업. 입구 태블릿으로 대기 등록',35.7104,139.7745],
+['15:15','시노바즈 연못','소화 겸 한 바퀴만',35.7124,139.7703],
+['15:45','호텔 체크인 · 휴식','호텔',35.7116,139.7790],
+['18:00','하드록카페 우에노역 도쿄','아트레 우에노 1층, 우에노역 중앙개찰구에서 1분. 8:00~23:00 (L.O. 22:00)',35.7132,139.7770],
+['19:30','아메요코 살짝 · 일찍 쉬기','내일 하라주쿠 걷는 날이라 체력 아끼기',35.7100,139.7746]],
+alt:null},
+23:{h:'12/23 (수) 하라주쿠 · 시부야 쇼핑',s:'우에노 → 야마노테선으로 하라주쿠. 2시간마다 쉬는 동선',st:[
+['11:00','하라주쿠역 · 다케시타 거리','쇼핑 시작',35.6716,139.7046],
+['12:30','AFURI 하라주쿠','점심, 유자 시오 라멘',35.6707,139.7069],
+['13:30','라포레 하라주쿠 · 오모테산도','',35.6690,139.7054],
+['15:00','캣스트리트 · 카페 휴식','골목 따라 시부야 쪽으로',35.6660,139.7058],
+['16:30','미야시타 파크','',35.6622,139.7020],
+['17:15','시부야 파르코','',35.6620,139.6986],
+['18:00','시부야 저녁','',35.6595,139.7005],
+['19:00','아오노도쿠츠 (코엔도리)','17~22시, 12/27까지',35.6645,139.6985]]},
+24:{h:'12/24 (목) 후지산 드라이브 · 마루노우치 이브',s:'07:40 도쿄역 버스 → 09:47 가와구치코 / 17:30 버스 → 19:45 도쿄역',st:[
+['07:40','도쿄역 야에스 남쪽 출구 버스','1호차 2C/2D. 호텔에서 07:05쯤 출발 (야마노테선 8분). 아침은 역에서 든든히',35.6797,139.7680],
+['09:47','가와구치코역 2번 승차장','도착',35.4983,138.7686],
+['10:30','닛폰렌터카 픽업','역에서 걸어서 3분. 국제면허증 · 한국 면허증 · 여권',35.4985,138.7711],
+['10:50','아라쿠라야마 센겐 공원 (오층탑)','차로 15분. 오층탑 + 후지산 대표 뷰, 오전이 제일 선명. 398계단 (15~35분), 주차 유료일 수 있음',35.5013,138.8014],
+['12:00','혼초 거리 (후지요시다 레트로 상점가)','차로 5분. 옛 간판 너머 정면 후지산. 코인 주차, 차도에서 촬영 금지',35.4924,138.8037],
+['12:40','오시노핫카이','차로 20분. 후지산 눈 녹은 물이 솟는 맑은 연못 마을. 주차 300엔 안팎, 간식 거리',35.4601,138.8325],
+['14:00','KAKASHIYA 호토 점심','차로 20분. 렌터카 영업소 바로 옆, 목 11~19시. きのこ抜きで',35.4988,138.7701],
+['15:15','오이시 공원','차로 15분. 호수 건너 후지산 정면 + 노을(4시 반쯤). 무료 주차, 평평한 산책로',35.5229,138.7458],
+['16:45','렌터카 반납','17:00까지, 기름 가득. 걸어서 3분이면 역',35.4985,138.7711],
+['17:30','가와구치코역 2번 승차장 버스','1호차 2A/2B',35.4983,138.7686],
+['19:45','도쿄역 니혼바시 출구 도착','역 안 가로질러 마루노우치 쪽으로 10분',35.6834,139.7689],
+['20:00','교코도리 트리 · 크리스마스 휘테','해리포터 트리 + 노점 저녁 (25일까지, 작년엔 22시까지)',35.6811,139.7628],
+['20:45','마루빌딩 호그와트 스노우 트리','라이팅쇼 17~21시 15분마다',35.6813,139.7640],
+['21:00','마루노우치 나카도리','샴페인골드 가로수길, 12월은 밤 12시까지. 우에노로',35.6783,139.7637]],
+alt:null},
+25:{h:'12/25 (금) 야네센 골목 · 신주쿠 · 롯폰기 크리스마스',s:'후지산 다음 날이라 늦게 출발. 걷는 건 오전 골목뿐, 오후는 실내 쇼핑',st:[
+['10:30','호텔 출발','느긋하게. 닛포리역까지 JR 한 정거장',35.7116,139.7790],
+['11:00','야나카 긴자','조용한 골목 산책. 가게는 11시 넘어 열어요',35.7277,139.7657],
+['11:45','네즈 신사','빨간 도리이 길',35.7201,139.7608],
+['12:15','네즈 카마치쿠','우동 점심 (11:30~14:30)',35.7181,139.7670],
+['13:15','아마네사료','디저트 + 쉬기 (화·수 휴무, 금요일 영업)',35.7222,139.7626],
+['14:30','신주쿠 이세탄 · 루미네','센다기역에서 지하철. 실내 쇼핑 + 카페',35.6916,139.7046],
+['17:00','신주쿠 서던테라스','해 질 녘 일루미네이션',35.6882,139.7002],
+['18:00','롯폰기 케야키자카','오에도선 10분. 도쿄타워 + 일루미네이션, 마지막 날 22시 소등',35.6592,139.7300],
+['19:00','GYOPAO 롯폰기','19:00 예약. 5분 넘게 늦으면 취소될 수 있음, 현금 불가. 히비야선으로 우에노까지 한 번에',35.6636,139.7321]],
+alt:null},
+26:{h:'12/26 (토) 쿠라마에 · 출국',s:'19:40 나리타 출발',st:[
+['11:00','호텔','체크아웃, 짐 맡기기',35.7116,139.7790],
+['11:30','쿠라마에','문구점·카페·가죽공방 골목, 점심',35.7037,139.7905],
+['14:30','아메요코','기념품 마지막 쇼핑',35.7100,139.7746],
+['16:00','게이세이 우에노역','스카이라이너 → 나리타',35.7114,139.7736]]}};
+const gm=(la,lo,id)=>'https://www.google.com/maps/search/?api=1&query='+la+','+lo+(id?'&query_place_id='+id:'');
+const lk=(n,la,lo,id)=>la==null?`<b>${esc(n)}</b>`:`<a class="gl" href="${gm(la,lo,id)}" target="_blank" rel="noopener"><b>${esc(n)} ↗</b></a>`;
+const route=(st,mode)=>{const p=st.filter(t=>t[3]!=null).map(t=>t[3]+','+t[4]);if(p.length<2)return '';return `https://www.google.com/maps/dir/?api=1&origin=${p[0]}&destination=${p[p.length-1]}`+(p.length>2?`&waypoints=${encodeURIComponent(p.slice(1,-1).slice(0,8).join('|'))}`:'')+`&travelmode=${mode}`};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const map=L.map('map',{zoomControl:true});
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+const layer=L.layerGroup().addTo(map);
+let marks=[];
+const pin=(c,t)=>L.divIcon({className:'',html:`<div class="pin" style="background:${c}">${t}</div>`,iconSize:[28,28],iconAnchor:[14,14]});
+function show(k){
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));
+ layer.clearLayers();marks=[];
+ const side=document.getElementById('side');
+ if(k==='all'){
+  const b=[];
+  for(const d in D){D[d].st.forEach(s=>{if(s[3]==null||(d==24&&s[3]<35.6))return;const m=L.marker([s[3],s[4]],{icon:pin(C[d],d.slice(-2))}).bindPopup(`<b>${esc(s[1])}</b><br>${d}일 ${s[0]}`).addTo(layer);b.push([s[3],s[4]])})}
+  map.fitBounds(b,{padding:[30,30]});
+  side.innerHTML=`<h2>도쿄 전체</h2><p class="sub">핀 숫자는 날짜예요. 24일 후지산은 24일 탭에서 보세요.</p><ol>${Object.keys(D).map(d=>`<li data-d="${d}"><span class="n" style="background:${C[d]}">${d.slice(-2)}</span><span class="t">${W[d-22]}</span><span><b>${esc(D[d].h.replace(/^\S+ \(\S\) /,''))}</b><span class="d">${esc(D[d].s)}</span></span></li>`).join('')}</ol>`;
+  side.querySelectorAll('li').forEach(li=>li.onclick=()=>show(li.dataset.d));
+  return;
+ }
+ const d=D[k],c=C[k];let n=0;const line=[];
+ d.st.forEach((s,i)=>{if(s[3]==null){marks.push(null);return}n++;line.push([s[3],s[4]]);
+  marks.push(L.marker([s[3],s[4]],{icon:pin(c,n)}).bindPopup(`<b>${n}. ${esc(s[1])}</b><br>${s[0]}${s[2]?'<br>'+esc(s[2]):''}<br><a href="${gm(s[3],s[4])}" target="_blank" rel="noopener">구글 지도에서 열기 ↗</a>`).addTo(layer))});
+ (F[k]||[]).forEach(([m,o,al])=>al.forEach(([n,t,la,lo,id])=>{if(la==null)return;L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="pin" style="background:#8a8580;width:22px;height:22px;font-size:12px;line-height:18px">밥</div>',iconSize:[22,22],iconAnchor:[11,11]})}).bindPopup(`<b>${esc(n)}</b><br>${esc(m)} 대안 (원래: ${esc(o)})<br>${esc(t)}<br><a href="${gm(la,lo,id)}" target="_blank" rel="noopener">구글 지도에서 열기 ↗</a>`).addTo(layer)}));
+ L.polyline(line,{color:c,weight:4,dashArray:'8 8',opacity:.8}).addTo(layer);
+ map.fitBounds(k==24?line.filter(p=>p[0]<35.6):line,{padding:[40,40]});
+ n=0;
+ side.innerHTML=`<h2>${esc(d.h)}</h2><p class="sub">${esc(d.s)}</p>${k==24?`<a class="rbtn" href="${route(d.st.filter(t=>t[3]!=null&&t[3]<35.6),'driving')}" target="_blank" rel="noopener">후지산 드라이브 경로 구글 지도로 열기 ↗</a>`:''}<p class="sub" style="font-size:13px">장소 이름을 누르면 구글 지도 · 회색 '밥' 핀은 밥집 대안</p><ol>${d.st.map((s,i)=>{const has=s[3]!=null;if(has)n++;return `<li data-i="${i}"><span class="n${has?'':' x'}" style="background:${c}">${has?n:'·'}</span><span class="t">${s[0]}</span><span>${lk(s[1],s[3],s[4])}${s[2]?`<span class="d">${esc(s[2])}</span>`:''}</span></li>`}).join('')}</ol>${d.alt?`<div class="alt"><b>${esc(d.alt[0])}</b><br>${esc(d.alt[1])}</div>`:''}${F[k]?`<div class="food"><h3>밥집 대안</h3>${F[k].map(([m,o,a])=>`<div class="fm"><b>${esc(m)}</b> <span class="fo">원래: ${esc(o)}</span><ul>${a.map(([n,t,la,lo,id])=>`<li>${lk(n,la,lo,id)} — ${esc(t)}</li>`).join('')}</ul></div>`).join('')}</div>`:''}${k==24?'<p class="sub" style="margin-top:10px">도쿄역 구간은 지도를 축소하면 보여요.</p>':''}`;
+ side.querySelectorAll('li').forEach(li=>li.onclick=()=>{const m=marks[li.dataset.i];if(m){map.setView(m.getLatLng(),15);m.openPopup()}});
+}
+document.getElementById('tabs').innerHTML=[...Object.keys(D).map(k=>[k,`${k.slice(-2)}일 ${W[k-22]}`]),['all','전체']].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join('');
+document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)};
+show('22');
+}
+</script>
+</body>
+</html>
